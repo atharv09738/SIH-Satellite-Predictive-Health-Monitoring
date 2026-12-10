@@ -1,120 +1,212 @@
-# Orbital Sentinel — Satellite Predictive Health Management
+# 🚀 Orbital Sentinel — Satellite Predictive Health Management
 
-A self-contained website (one Python process serves both the dashboard and
-its API) for the SIH problem statement: anomaly detection, RUL forecasting,
-and explainable AI for spacecraft telemetry. Built directly on top of the
-team's actual work — Atharva's Isolation Forest, Shubham's XGBoost RUL
-model, Tanishka's SHAP explainability, and Sayali's fused NASA + simulated
-dataset.
+**An AI-powered satellite health monitoring and predictive maintenance system** developed for the Smart India Hackathon (SIH).
 
-No external accounts, no Colab dependency, no build step. Runs the same way
-on a laptop, a college lab machine, or a free-tier cloud host.
+Orbital Sentinel monitors simulated satellite telemetry, detects abnormal operating conditions, predicts Remaining Useful Life (RUL), and provides explainable insights to support timely maintenance decisions.
 
-## What it does
+## 🌌 Project Overview
 
-- **Live monitoring** — replays `data/final_dataset_for_SIH.csv` as a
-  simulated telemetry stream (in deployment, swap this for a real feed).
-- **Anomaly detection** — every record is scored by the real Isolation
-  Forest model.
-- **Remaining Useful Life** — every record is scored by the real XGBoost
-  RUL model, shown in cycles (its native, trained unit).
-- **Explainable AI** — whenever a record is flagged, live SHAP values show
-  which telemetry features drove that decision, in plain language.
+Satellites operate in demanding environments where even minor changes in voltage, current, temperature, or battery health can indicate potential system degradation.
 
-### An intentional scope note
+Orbital Sentinel addresses this challenge through an integrated predictive health management platform that combines machine learning, continuous telemetry simulation, anomaly detection, and explainable AI.
 
-The RUL model estimates cycles until the unit's health crosses a critical
-threshold, based on degradation in voltage/temperature/power. It does
-**not** predict orbital collisions — that requires separate debris/
-conjunction-tracking data (TLEs, radar tracking) that isn't part of this
-dataset or this problem statement. The dashboard says this explicitly so
-it never overstates what the model can honestly support.
+The platform provides a real-time-style monitoring dashboard where users can observe incoming telemetry, identify anomalies, monitor satellite health, and demonstrate fault scenarios.
 
-## Run it locally
+## ✨ Key Features
+
+### 1. Live Telemetry Monitoring
+- Continuously generates new telemetry records using a NASA-based operational profile.
+- Maintains temporal continuity between successive readings.
+- Updates the dashboard automatically through periodic API polling.
+- Monitors voltage, current, power, temperature, capacity, health, and degradation indicators.
+
+**Note:** The current implementation uses a simulated live telemetry generator. It is not yet connected to physical satellite sensors or an external satellite telemetry feed.
+
+### 2. AI-Based Anomaly Detection
+- Uses an Isolation Forest machine learning model.
+- Combines ML predictions with NASA-based normal operating envelope checks.
+- Includes physical consistency checks for telemetry relationships.
+- Identifies abnormal readings and assigns severity levels:
+  - NORMAL
+  - WARNING
+  - HIGH
+  - CRITICAL
+
+### 3. Remaining Useful Life (RUL) Prediction
+- Uses an XGBoost regression model.
+- Estimates the remaining operational cycles based on telemetry and degradation indicators.
+- Displays predictive health information to support maintenance planning.
+
+### 4. Explainable AI (XAI)
+- Generates SHAP-based explanations for detected anomalies.
+- Identifies telemetry features contributing to abnormal predictions.
+- Helps users understand why the system flagged a particular record.
+
+### 5. Controlled Anomaly Demonstration
+Orbital Sentinel includes a dedicated fault-injection interface for demonstrations and testing.
+
+Users can manually trigger four simulated fault scenarios:
+
+- Thermal Event
+- Over-Current
+- Voltage Degradation
+- Sensor Drift
+
+The system injects the selected fault into the telemetry stream, allowing users to observe anomaly detection, severity assessment, and subsequent recovery.
+
+A reset control restores normal simulated operation.
+
+The telemetry generator also contains a rare automatic fault-generation mechanism.
+
+## 🧠 Technology Stack
+
+| Component | Technology |
+|---|---|
+| Backend | Python, FastAPI |
+| Frontend | HTML, CSS, JavaScript |
+| Anomaly Detection | Isolation Forest |
+| RUL Prediction | XGBoost |
+| Explainable AI | SHAP |
+| Data Processing | Pandas, NumPy |
+| Model Management | Joblib |
+| API Server | Uvicorn |
+
+## 🏗️ System Architecture
+
+The application follows this processing pipeline:
+
+1. **Telemetry Generation:** Generates continuous simulated satellite telemetry.
+2. **Data Processing:** Extracts and prepares relevant sensor features.
+3. **Anomaly Detection:** Evaluates incoming records using the hybrid anomaly detection system.
+4. **RUL Prediction:** Estimates remaining useful operational cycles.
+5. **Explainability:** Generates SHAP explanations when anomalies are detected.
+6. **Dashboard Visualization:** Displays telemetry, anomaly alerts, health indicators, predictions, and detection evidence.
+
+## 📂 Project Structure
+
+```text
+SIH_webapp/
+│
+├── app.py
+│
+├── config/
+│   ├── nasa_real_profile.json
+│   └── normal_profile.json
+│
+├── data/
+│   └── final_dataset_for_SIH.csv
+│
+├── models/
+│   ├── anomaly_model_nasa.pkl
+│   ├── anomaly_scaler_nasa.pkl
+│   ├── rul_model.json
+│   └── rul_scaler.pkl
+│
+├── services/
+│   ├── anomaly.py
+│   ├── rul.py
+│   ├── xai.py
+│   └── telemetry_generator.py
+│
+├── static/
+│   ├── index.html
+│   ├── app.js
+│   └── vendor/
+│
+├── requirements.txt
+└── README.md
+```
+
+## ⚙️ Installation and Setup
+
+### Prerequisites
+
+- Python 3.10 or later recommended.
+- pip package manager.
+- Git.
+
+### Step 1: Clone the repository
+
+```bash
+git clone YOUR_GITHUB_REPOSITORY_URL
+cd SIH_webapp
+```
+
+### Step 2: Install dependencies
 
 ```bash
 pip install -r requirements.txt
+```
+
+### Step 3: Start the application
+
+```bash
 python app.py
 ```
 
-Open **http://localhost:8889** — that single URL is the whole dashboard.
+### Step 4: Open the dashboard
 
-(Change the port with `PORT=8080 python app.py` if 8889 is taken.)
+Navigate to:
 
-## Run it in Google Colab
-
-```python
-!pip install -r requirements.txt --break-system-packages -q
-
-import subprocess, time
-server = subprocess.Popen(["python3", "app.py"], stdout=open("server.log","w"), stderr=subprocess.STDOUT)
-time.sleep(6)
-print(open("server.log").read())
+```text
+http://localhost:8889
 ```
 
-Then either:
-- use Colab's **port forwarding** (click the "Ports" icon in the left
-  sidebar once the server is running), or
-- use `ngrok`/`localtunnel` to get a public URL to open in a normal browser.
+The dashboard and backend API are served by the same FastAPI application.
 
-(Running it as a background process like this is what fixes the earlier
-issue where the server blocked the notebook — see the note below.)
+## 🔌 API Endpoints
 
-## Deploy it somewhere permanent (free tiers)
-
-Any host that runs a Python web process works, since this is a plain
-FastAPI app reading `$PORT` from the environment:
-
-- **Render** — New → Web Service → connect this folder →
-  Build: `pip install -r requirements.txt` →
-  Start: `python app.py`
-- **Railway** — same idea, auto-detects `requirements.txt`.
-- **PythonAnywhere** — good free tier for always-on small demos.
-
-## Project structure
-
-```
-SIH_webapp/
-├── app.py                  # FastAPI app: API + serves the dashboard itself
-├── requirements.txt
-├── models/                 # your 4 trained .pkl files, untouched
-├── data/final_dataset_for_SIH.csv
-├── services/
-│   ├── anomaly.py          # Isolation Forest inference
-│   ├── rul.py              # XGBoost RUL inference
-│   └── xai.py              # live SHAP explanations
-└── static/                 # the dashboard (plain HTML/CSS/JS, no build step)
-    ├── index.html
-    ├── app.js
-    └── vendor/chart.umd.js # Chart.js bundled locally — works fully offline
-```
-
-## API reference (if you want to use it outside the dashboard)
-
-| Endpoint | Method | Purpose |
+| Endpoint | Method | Description |
 |---|---|---|
-| `/health` | GET | Server + model status |
-| `/api/telemetry?index=N` | GET | Fetch one raw record |
-| `/api/telemetry/random` | GET | Fetch a random record |
-| `/api/anomaly/predict` | POST | Run anomaly detection on a telemetry payload |
-| `/api/rul/predict` | POST | Run RUL prediction on a telemetry payload |
-| `/api/xai/explain` | POST | Get SHAP explanation for a telemetry payload |
-| `/api/live/next` | GET | Advance the live simulation by one record (used by the dashboard) |
+| `/health` | GET | Checks server and model status |
+| `/api/telemetry` | GET | Retrieves a telemetry record |
+| `/api/telemetry/random` | GET | Retrieves a random dataset record |
+| `/api/telemetry/count` | GET | Returns dataset record count |
+| `/api/anomaly/predict` | POST | Performs anomaly detection |
+| `/api/rul/predict` | POST | Predicts remaining useful life |
+| `/api/xai/explain` | POST | Generates explainability results |
+| `/api/live/next` | GET | Generates and evaluates the next live telemetry record |
+| `/api/live/reset` | POST | Resets the live simulation |
+| `/api/demo/fault` | POST | Injects a controlled fault |
+| `/api/demo/reset` | POST | Resets the demonstration fault |
+| `/api/demo/status` | GET | Returns current demonstration status |
+| `/api/forecast` | GET | Returns health and RUL forecast information |
 
-All POST endpoints expect this JSON body:
+## 🎯 Demonstration Workflow
 
-```json
-{
-  "voltage": 3.5, "current": 5.6, "power": 134.4, "temperature": 44.9,
-  "capacity": 1.7, "health": 91.0, "temp_rate_of_change": 0.5,
-  "voltage_rate_of_change": -0.06, "cycle_percentage": 2.0
-}
-```
+For a project demonstration:
 
-## Why the server used to "hang" in Colab
+1. Start the application.
+2. Open the Orbital Sentinel dashboard.
+3. Observe the continuously updating normal telemetry.
+4. Select one of the available fault-injection controls.
+5. Observe the injected fault entering the telemetry stream.
+6. Monitor the anomaly detection result and severity.
+7. Examine the explainable AI evidence.
+8. Observe the fault progression and recovery.
+9. Use the reset control to return to normal simulated operation.
 
-Running `!python main.py` in a notebook cell blocks that cell forever,
-since the notebook's single kernel can't run another cell until the
-current one returns. Launching it with `subprocess.Popen(...)` (as shown
-above) returns control immediately, so you can keep using the notebook
-while the server runs underneath.
+This enables judges to observe the complete anomaly detection pipeline rather than relying on prerecorded screenshots.
+
+## 📊 Scope and Limitations
+
+- The current live feed is generated through a software-based telemetry simulator.
+- Actual hardware-connected satellite telemetry integration is a future extension.
+- Anomaly detection operates on the available telemetry features and trained models.
+- RUL estimates operational cycles; it does not predict orbital collisions.
+- Actual orbital collision prediction would require separate orbital tracking and conjunction data.
+
+## 🔮 Future Enhancements
+
+- Integration with actual satellite telemetry sources.
+- Hardware and IoT sensor connectivity.
+- Advanced streaming infrastructure.
+- Improved anomaly classification and adaptive thresholds.
+- Historical anomaly analytics and reporting.
+- Deployment on cloud infrastructure.
+
+## 🏆 Project Objective
+
+To develop an intelligent, explainable, and continuously operating satellite health monitoring platform that can identify abnormal behaviour, estimate remaining useful life, and support predictive maintenance through data-driven insights.
+
+**Orbital Sentinel — Detect Early. Predict Ahead. Protect Satellite Operations.**
